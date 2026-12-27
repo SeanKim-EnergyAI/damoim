@@ -50,13 +50,13 @@ input[type=text],input[type=tel]{display:block;width:100%;height:46px;margin-top
   <div id="view">
     <section class="now" aria-live="polite"><h2 id="count">신청 현황을 불러오고 있어요</h2><ul id="names"></ul></section>
     <button id="open" hidden>신청하기</button>
-    <section class="done" id="done" hidden><h3>신청됐어요 🙌</h3><p id="doneText"></p></section>
+    <section class="done" id="done" hidden><h3>신청됐어요 🙌</h3><p>모임장이 곧 연락드릴게요.</p></section>
     <section class="done" id="closed" hidden><h3>신청이 마감됐어요</h3><p>다음 모임에서 만나요 :)</p></section>
     <section class="host" id="host" hidden><p id="hostText"></p><div><a id="sms" target="_top">문자 보내기</a><a id="call" target="_top">전화하기</a></div></section>
   </div>
   <form id="form" hidden novalidate>
     <h2>신청하기</h2>
-    <p class="lead" id="lead"></p>
+    <p class="lead">모임장이 연락드릴게요.</p>
     <div class="row">
       <label>이름<input id="name" type="text" autocomplete="name" maxlength="20"></label>
       <label>전화번호<input id="tel" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" maxlength="13"></label>
@@ -87,8 +87,6 @@ function draw(s) {
   if (!s.ok) { $('count').textContent = '신청 현황을 불러오지 못했어요'; return; }
   people($('count'), $('names'), s);
   $('open').hidden = sent || !s.open; $('done').hidden = !sent; $('closed').hidden = sent || s.open;
-  $('doneText').textContent = '모임장 ' + s.host + ' 님이 곧 연락드릴게요.';
-  $('lead').textContent = '모임장 ' + s.host + ' 님이 연락드릴게요.';
   var t = String(s.tel || '').replace(/[^0-9]/g, '');
   $('host').hidden = !t;
   if (t) {
