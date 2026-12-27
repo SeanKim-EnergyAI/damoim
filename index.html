@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>다모임 참여 신청</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#37352f;--sub:#6f6c66;--line:#e6e3de;--tint:#fbf0e6;--point:#b85f14;--btn:#c4681a;--field:#fff}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#191919;--ink:#ecebe9;--sub:#a5a39f;--line:#383633;--tint:#30261d;--point:#e08e42;--field:#222120}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;-webkit-text-size-adjust:100%}
+main{max-width:560px;margin:0 auto;padding:2px}
+.now{background:var(--tint);border-radius:14px;padding:16px 18px}
+.now+.now{margin-top:10px}
+h2,h3,p{margin:0}
+.now h3{font-size:16px;margin-bottom:2px}
+.now h2{font-size:20px;line-height:1.35}
+.now b{color:var(--point);font-size:26px}
+ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;padding:0}
+ul:empty{display:none}
+li{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:3px 13px;font-size:15px}
+button,.host a{width:100%;height:50px;border-radius:12px;font:inherit;font-weight:700;cursor:pointer}
+button{border:0;background:var(--btn);color:#fff;margin-top:12px}
+button:disabled{opacity:.6}
+button.back{width:auto;height:auto;background:none;color:var(--sub);font-weight:500;font-size:15px;margin:0;padding:6px 0}
+.top{display:flex;justify-content:space-between;align-items:center}
+.top h2{font-size:18px}
+.lead{color:var(--sub);font-size:15px}
+.row{display:flex;gap:8px;margin-top:10px}
+.row label{flex:1.75;min-width:0;font-weight:600;font-size:14px}
+.row label:first-child{flex:1}
+input[type=text],input[type=tel]{display:block;width:100%;height:46px;margin-top:4px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;font-weight:400;font-size:16px;color:inherit;background:var(--field)}
+:focus-visible{outline:2px solid var(--point);outline-offset:2px}
+.ok{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:13.5px;line-height:1.45;color:var(--sub)}
+.ok input{width:20px;height:20px;margin:0;accent-color:var(--btn);flex:none}
+.msg{color:var(--point);font-size:14.5px;margin-top:8px}
+.msg:empty{display:none}
+.done{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:12px}
+.done h3{font-size:18px}.done p{color:var(--sub)}
+.host{margin-top:14px;font-size:15px}
+.host div{display:flex;gap:8px;margin-top:8px}
+.host a{height:44px;line-height:42px;text-align:center;border:1px solid var(--line);color:inherit;text-decoration:none;font-weight:600}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main id="board" hidden aria-live="polite"></main>
+<main id="meet" hidden>
+  <div id="view">
+    <section class="now" aria-live="polite"><h2 id="count">신청 현황을 불러오고 있어요</h2><ul id="names"></ul></section>
+    <button id="open" hidden>신청하기</button>
+    <section class="done" id="done" hidden><h3>신청됐어요 🙌</h3><p id="doneText"></p></section>
+    <section class="done" id="closed" hidden><h3>신청이 마감됐어요</h3><p>다음 모임에서 만나요 :)</p></section>
+    <section class="host" id="host" hidden><p id="hostText"></p><div><a id="sms" target="_top">문자 보내기</a><a id="call" target="_top">전화하기</a></div></section>
+  </div>
+  <form id="form" hidden novalidate>
+    <div class="top"><h2>신청하기</h2><button type="button" class="back" id="back">닫기</button></div>
+    <p class="lead" id="lead"></p>
+    <div class="row">
+      <label>이름<input id="name" type="text" autocomplete="name" maxlength="20"></label>
+      <label>전화번호<input id="tel" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" maxlength="13"></label>
+    </div>
+    <label class="ok"><input id="agree" type="checkbox"><span>이름은 명단에 보이고, 전화번호는 모임장과 목자만 봐요. 모임이 끝나고 30일이 지나면 지워요. 이렇게 쓰는 데 동의해요.</span></label>
+    <p class="msg" id="msg" role="alert"></p>
+    <button id="go">보내기</button>
+  </form>
+</main>
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbyi5rr5Javwqb1egE91JBtbWK-MiWEhd7IVYcPy0hIsY0OrBnesWogng2HuvI81INbD/exec';
+var ID = new URLSearchParams(location.search).get('m') || '', sent = false, last = '';
+var $ = function (i) { return document.getElementById(i); };
+function el(tag, text) { var e = document.createElement(tag); if (text != null) e.textContent = text; return e; }
+function people(head, list, s) {
+  var n = s.names.length;
+  if (n) head.replaceChildren(el('b', n + '명'), s.cap ? '이 함께해요 (정원 ' + s.cap + '명)' : '이 함께해요');
+  else head.textContent = '첫 번째로 함께해 주세요 :)';
+  list.replaceChildren.apply(list, s.names.map(function (x) { return el('li', x); }));
+}
+function drawBoard(all) {
+  $('board').replaceChildren.apply($('board'), all.map(function (s) {
+    var box = el('section'), h = el('h2'), ul = el('ul');
+    box.className = 'now'; people(h, ul, s); box.append(el('h3', s.name), h, ul); return box;
+  }));
+}
+function draw(s) {
+  if (!s.ok) { $('count').textContent = '신청 현황을 불러오지 못했어요'; return; }
+  people($('count'), $('names'), s);
+  $('open').hidden = sent || !s.open; $('done').hidden = !sent; $('closed').hidden = sent || s.open;
+  $('doneText').textContent = '모임장 ' + s.host + ' 님이 곧 연락드릴게요.';
+  $('lead').textContent = '모임장 ' + s.host + ' 님이 연락드릴게요.';
+  var t = String(s.tel || '').replace(/[^0-9]/g, '');
+  $('host').hidden = !t;
+  if (t) {
+    var no = el('span', s.tel); no.style.whiteSpace = 'nowrap';
+    $('hostText').replaceChildren('궁금한 건 모임장에게 편하게 물어보세요. ', no);
+    $('sms').href = 'sms:' + t; $('call').href = 'tel:' + t;
+  }
+}
+function load() {
+  fetch(API + (ID ? '?api=status&m=' + encodeURIComponent(ID) : '?api=board')).then(function (r) { return r.json(); }).then(function (v) {
+    var now = JSON.stringify(v);
+    if (now === last) return;
+    (ID ? draw : drawBoard)(v); last = now;
+  }).catch(function () { if (!last && ID) $('count').textContent = '신청 현황을 불러오지 못했어요'; });
+}
+function show(form) { $('form').hidden = !form; $('view').hidden = form; }
+$('open').onclick = function () { show(true); $('name').focus(); };
+$('back').onclick = function () { show(false); $('msg').textContent = ''; };
+$('tel').addEventListener('input', function () {
+  var d = this.value.replace(/[^0-9]/g, '').slice(0, 11);
+  this.value = d.length > 7 ? d.slice(0, 3) + '-' + d.slice(3, d.length - 4) + '-' + d.slice(-4) : d.length > 3 ? d.slice(0, 3) + '-' + d.slice(3) : d;
+});
+$('form').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var end = function (m) { $('go').disabled = false; $('go').textContent = '보내기'; $('msg').textContent = m || ''; };
+  $('msg').textContent = ''; $('go').disabled = true; $('go').textContent = '보내고 있어요';
+  fetch(API, { method: 'POST', body: JSON.stringify({ m: ID, name: $('name').value, tel: $('tel').value, agree: $('agree').checked }) })
+    .then(function (r) { return r.json(); }).then(function (r) {
+      if (!r.ok) return end(r.msg);
+      sent = true; end(); $('form').reset(); draw(r.status); last = JSON.stringify(r.status); show(false);
+    }).catch(function () { end('잘 보내졌는지 확인하지 못했어요. 잠시 뒤 명단을 봐 주세요.'); });
+});
+$(ID ? 'meet' : 'board').hidden = false;
+load(); setInterval(function () { if (!document.hidden) load(); }, 30000);
+</script>
+</body>
+</html>
