@@ -33,8 +33,7 @@ form h2{font-size:18px}
 .row label:first-child{flex:1}
 input[type=text],input[type=tel]{display:block;width:100%;height:46px;margin-top:4px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;font-weight:400;font-size:16px;color:inherit;background:var(--field)}
 :focus-visible{outline:2px solid var(--point);outline-offset:2px}
-.ok{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:13.5px;line-height:1.45;color:var(--sub)}
-.ok input{width:20px;height:20px;margin:0;accent-color:var(--btn);flex:none}
+.note{margin-top:12px;font-size:14.5px;color:var(--sub)}
 .msg{color:var(--point);font-size:14.5px;margin-top:8px}
 .msg:empty{display:none}
 .done{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:12px}
@@ -62,7 +61,7 @@ input[type=text],input[type=tel]{display:block;width:100%;height:46px;margin-top
       <label>이름<input id="name" type="text" autocomplete="name" maxlength="20"></label>
       <label>전화번호<input id="tel" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" maxlength="13"></label>
     </div>
-    <label class="ok"><input id="agree" type="checkbox"><span>이름은 명단에 보이고, 전화번호는 모임장과 목자만 봐요. 모임이 끝나고 30일이 지나면 지워요. 이렇게 쓰는 데 동의해요.</span></label>
+    <p class="note">이름은 명단에 함께 보여요.<br>전화번호는 모임장과 목자만 볼게요 :)</p>
     <p class="msg" id="msg" role="alert"></p>
     <div class="send"><button type="button" class="back" id="back">닫기</button><button id="go">보내기</button></div>
   </form>
@@ -117,7 +116,7 @@ $('form').addEventListener('submit', function (e) {
   e.preventDefault();
   var end = function (m) { $('go').disabled = false; $('go').textContent = '보내기'; $('msg').textContent = m || ''; };
   $('msg').textContent = ''; $('go').disabled = true; $('go').textContent = '보내고 있어요';
-  fetch(API, { method: 'POST', body: JSON.stringify({ m: ID, name: $('name').value, tel: $('tel').value, agree: $('agree').checked }) })
+  fetch(API, { method: 'POST', body: JSON.stringify({ m: ID, name: $('name').value, tel: $('tel').value, agree: true }) })
     .then(function (r) { return r.json(); }).then(function (r) {
       if (!r.ok) return end(r.msg);
       sent = true; end(); $('form').reset(); draw(r.status); last = JSON.stringify(r.status); show(false);
