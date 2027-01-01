@@ -49,7 +49,7 @@ li{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:
     <div class="row"><input id="name" type="text" autocomplete="name" maxlength="20"><button id="go">신청하기</button></div>
     <p class="msg" id="msg" role="alert"></p>
   </form>
-  <section class="done" id="done" hidden><h2>신청됐어요 🙌</h2><p>교재비는 아래 계좌로 보내 주세요.</p></section>
+  <section class="done" id="done" hidden><h2>신청됐어요 🙌</h2><p>교재비는 아래 계좌로 보내 주세요</p></section>
   <section class="done" id="closed" hidden><h2>신청이 마감됐어요</h2><p>필요하면 목자에게 편하게 말해 주세요 :)</p></section>
   <section class="pay" id="pay" hidden><div><h2>입금 계좌 · <span id="bank"></span></h2><p id="no"></p></div><button type="button" id="copy">계좌 복사</button></section>
   <section class="now" aria-live="polite"><h2 id="count">신청 현황을 불러오고 있어요</h2><ul id="names"></ul></section>
@@ -74,14 +74,14 @@ function load() {
 $('name').addEventListener('input', function () { $('msg').textContent = ''; });
 $('form').addEventListener('submit', function (e) {
   e.preventDefault();
-  var end = function (m) { $('go').disabled = false; $('go').textContent = '신청하기'; $('msg').textContent = m || ''; };
-  if ($('name').value.trim().length < 2) return end('이름을 적어 주세요.');
+  var end = function (m) { $('go').disabled = false; $('go').textContent = '신청하기'; $('msg').textContent = (m || '').replace(/\.$/, ''); };
+  if ($('name').value.trim().length < 2) return end('이름을 적어 주세요');
   $('msg').textContent = ''; $('go').disabled = true; $('go').textContent = '보내는 중';
   fetch(API, { method: 'POST', body: JSON.stringify({ m: ID, name: $('name').value }) })
     .then(function (r) { return r.json(); }).then(function (r) {
       if (!r.ok) return end(r.msg);
       sent = true; end(); draw(r.status); last = JSON.stringify(r.status);
-    }).catch(function () { end('잘 보내졌는지 확인하지 못했어요. 잠시 뒤 명단을 봐 주세요.'); });
+    }).catch(function () { end('잘 보내졌는지 확인하지 못했으니, 잠시 뒤 명단을 봐 주세요'); });
 });
 // 계좌번호만 복사한다. 카톡 안 화면처럼 새 방식이 막힌 곳에서는 예전 방식으로 한 번 더 해 본다.
 function oldCopy(t) {

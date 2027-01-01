@@ -65,18 +65,18 @@ a.card:active{opacity:.75}
   <div id="view">
     <section class="now" aria-live="polite"><h2 id="count">신청 현황을 불러오고 있어요</h2><ul id="names"></ul></section>
     <button id="open" hidden>신청하기</button>
-    <section class="done" id="done" hidden><h3>신청됐어요 🙌</h3><p>모임장이 곧 연락드릴게요.</p></section>
+    <section class="done" id="done" hidden><h3>신청됐어요 🙌</h3><p>모임장이 곧 연락드릴게요</p></section>
     <section class="done" id="closed" hidden><h3>신청이 마감됐어요</h3><p>다음 모임에서 만나요 :)</p></section>
     <section class="host" id="host" hidden><p id="hostText"></p><div><a id="sms" target="_top">문자 보내기</a><a id="call" target="_top">전화하기</a></div></section>
   </div>
   <form id="form" hidden novalidate>
     <h2>신청하기</h2>
-    <p class="lead">모임장이 연락드릴게요.</p>
+    <p class="lead">모임장이 연락드릴게요</p>
     <div class="row">
       <label>이름<input id="name" type="text" autocomplete="name" maxlength="20"></label>
       <label>전화번호<input id="tel" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" maxlength="13"></label>
     </div>
-    <p class="note">이름은 명단에 함께 보여요.<br>전화번호는 모임장과 목자만 볼게요 :)</p>
+    <p class="note">이름은 명단에 함께 보여요<br>전화번호는 모임장과 목자만 볼게요 :)</p>
     <p class="msg" id="msg" role="alert"></p>
     <div class="send"><button type="button" class="back" id="back">닫기</button><button id="go">보내기</button></div>
   </form>
@@ -122,7 +122,7 @@ function drawBoard(all) {
     box.append(el('h3', s.name), el('p', c.when || ''), row); card.append(pic, box); list.append(card);
   });
   if (all.length) { var up = el('h2', '다가오는 모임'); up.className = 'up'; $('board').replaceChildren(up, list); fit(); return; }
-  list.className = 'none'; list.append(el('p', '지금은 열린 모임이 없어요 :)'), el('p', '하고 싶은 모임을 편하게 열어 보세요.')); $('board').replaceChildren(list);
+  list.className = 'none'; list.append(el('p', '지금은 열린 모임이 없어요 :)'), el('p', '하고 싶은 모임을 편하게 열어 보세요')); $('board').replaceChildren(list);
 }
 function draw(s) {
   if (!s.ok) { $('count').textContent = '신청 현황을 불러오지 못했어요'; return; }
@@ -132,7 +132,7 @@ function draw(s) {
   $('host').hidden = !t;
   if (t) {
     var no = el('span', s.tel); no.style.whiteSpace = 'nowrap';
-    $('hostText').replaceChildren('궁금한 건 모임장에게 편하게 물어보세요. ', no);
+    $('hostText').replaceChildren('궁금한 건 모임장에게 편하게 물어보세요', el('br'), no);
     $('sms').href = 'sms:' + t; $('call').href = 'tel:' + t;
   }
 }
@@ -153,13 +153,13 @@ $('tel').addEventListener('input', function () {
 $('form').addEventListener('input', function () { $('msg').textContent = ''; });
 $('form').addEventListener('submit', function (e) {
   e.preventDefault();
-  var end = function (m) { $('go').disabled = false; $('go').textContent = '보내기'; $('msg').textContent = m || ''; };
+  var end = function (m) { $('go').disabled = false; $('go').textContent = '보내기'; $('msg').textContent = (m || '').replace(/\.$/, ''); };
   $('msg').textContent = ''; $('go').disabled = true; $('go').textContent = '보내고 있어요';
   fetch(API, { method: 'POST', body: JSON.stringify({ m: ID, name: $('name').value, tel: $('tel').value, agree: true }) })
     .then(function (r) { return r.json(); }).then(function (r) {
       if (!r.ok) return end(r.msg);
       sent = true; end(); $('form').reset(); draw(r.status); last = JSON.stringify(r.status); show(false);
-    }).catch(function () { end('잘 보내졌는지 확인하지 못했어요. 잠시 뒤 명단을 봐 주세요.'); });
+    }).catch(function () { end('잘 보내졌는지 확인하지 못했으니, 잠시 뒤 명단을 봐 주세요'); });
 });
 $(ID ? 'meet' : 'board').hidden = false;
 if (!ID) { drawBoard(); addEventListener('resize', fit); }
